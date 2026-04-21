@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Table Output & Processing</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #222;
+      background-color: #fff;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      margin-top: 30px;
+      margin-bottom: 10px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 300px;
+      margin: 0 auto;
+    }
+
+    th, td {
+      border: 1px solid #000;
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+
+    #message {
+      margin-top: 15px;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Table Output &amp; Processing</h1>
+
+    <h2>Table 1</h2>
+    <table id="table1">
+      <thead>
+        <tr>
+          <th>Index #</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <h2>Table 2</h2>
+    <table id="table2">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const table1Body = document.querySelector('#table1 tbody');
+    const table2Body = document.querySelector('#table2 tbody');
+    const message = document.getElementById('message');
+
+    fetch('Table_Input.csv')
+      .then(response => response.text())
+      .then(csvText => {
+        const lines = csvText.trim().split('\n');
+        const data = [];
+        const valueMap = {};
+
+        for (let i = 1; i < lines.length; i++) {
+          const parts = lines[i].split(',');
+          const index = parts[0].trim();
+          const value = Number(parts[1].trim());
+
+          data.push({ index, value });
+          valueMap[index] = value;
+        }
+
+        data.forEach(item => {
+          const row = document.createElement('tr');
+          row.innerHTML = `<td>${item.index}</td><td>${item.value}</td>`;
+          table1Body.appendChild(row);
+        });
+
+        const table2Data = [
+          { category: 'Alpha', value: valueMap['A5'] + valueMap['A20'] },
+          { category: 'Beta', value: valueMap['A15'] / valueMap['A7'] },
+          { category: 'Charlie', value: valueMap['A13'] * valueMap['A12'] }
+        ];
+
+        table2Data.forEach(item => {
+          const row = document.createElement('tr');
+          row.innerHTML = `<td>${item.category}</td><td>${item.value}</td>`;
+          table2Body.appendChild(row);
+        });
+      })
+      .catch(error => {
+        message.textContent = 'Failed to load CSV file.';
+        console.error(error);
+      });
+  </script>
+</body>
+</html>
